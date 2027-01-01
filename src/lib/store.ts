@@ -1,7 +1,8 @@
-// Everything the app remembers. Saved to data/postmortem.json through the local
-// server, with the browser's own storage as a fallback.
+// Everything the app remembers. Where it is saved is up to disk.ts, with the
+// browser's small storage as a fallback.
 import { useSyncExternalStore } from 'react';
 import type { Color } from './board.ts';
+import { disk, WEB } from './disk.ts';
 import type { Analysis } from './review.ts';
 
 export type Result = '1-0' | '0-1' | '1/2-1/2' | '*';
@@ -84,9 +85,7 @@ function merge(raw: Partial<Data> | null): Data {
 export async function loadData(): Promise<void> {
   const known = data;
   try {
-    const r = await fetch('/api/data');
-    if (!r.ok) throw new Error(String(r.status));
-    const saved = await r.json(), unsaved = localStorage.getItem(UNSAVED);
+    const saved = (await disk.read()) as Partial<Data> | null, unsaved = localStorage.getItem(UNSAVED);
     if (data !== known) return; // something changed while we were reading: ours is newer
     data = merge(unsaved ? JSON.parse(unsaved) : saved);
     if (unsaved) { dirty = true; timer = setTimeout(flush, 0); }
@@ -102,13 +101,13 @@ export async function loadData(): Promise<void> {
 async function flush() {
   timer = undefined;
   if (!loaded) return;
-  const sent = data, body = JSON.stringify(sent);
+  const sent = data;
   const before = status;
   if (status !== 'browser') {
-    try { status = (await fetch('/api/data', { method: 'PUT', body })).ok ? 'ok' : 'error'; } catch { status = 'error'; }
+    try { await disk.write(sent); status = 'ok'; } catch { status = 'error'; }
     if (status === 'ok' && data === sent) { dirty = false; localStorage.removeItem(UNSAVED); }
   } else {
-    try { localStorage.setItem(KEY, body); } catch { status = 'error'; }
+    try { localStorage.setItem(KEY, JSON.stringify(sent)); } catch { status = 'error'; }
   }
   if (status === 'error') timer = setTimeout(flush, 5000);
   if (status !== before) listeners.forEach((l) => l());
@@ -123,7 +122,27 @@ export function update(change: (d: Data) => Partial<Data>) {
   timer = setTimeout(flush, 400);
 }
 export const setSettings = (s: Partial<Settings>) => update((d) => ({ settings: { ...d.settings, ...s } }));
-export const saveGame = (g: GameRecord) => update((d) => ({ games: d.games.some((x) => x.id === g.id) ? d.games.map((x) => (x.id === g.id ? g : x)) : [g, ...d.games] }));
+export const saveGame = (g: GameRecord) => { keep(); update((d) => ({ games: d.games.some((x) => x.id === g.id) ? d.games.map((x) => (x.id === g.id ? g : x)) : [g, ...d.games] })); };
+/** Asks the browser not to clear the saved games when it runs short of space. */
+function keep() { if (WEB) void navigator.storage?.persist?.().catch(() => {}); }
+
+// ---------------------------------------------------------------- backup
+
+const LEVEL = ['quick', 'standard', 'deep'];
+/** Reads a backup file. Throws when it is not one, so a wrong file can never replace your games. */
+export function readBackup(text: string): Data {
+  let raw: Partial<Data> | null;
+  try { raw = JSON.parse(text); } catch { raw = null; }
+  const strings = (a: unknown) => Array.isArray(a) && a.every((x) => typeof x === 'string');
+  const good = raw?.version === 1 && Array.isArray(raw.games) && Array.isArray(raw.drills ?? [])
+    && raw.games.every((g) => typeof g?.id === 'string' && typeof g.date === 'number' && typeof g.white === 'string' && typeof g.black === 'string' && strings(g.moves))
+    && (raw.drills ?? []).every((d) => typeof d?.id === 'string' && typeof d.fen === 'string' && typeof d.due === 'number' && strings(d.accept))
+    && (raw.rating === undefined || (typeof raw.rating?.value === 'number' && Array.isArray(raw.rating.history)));
+  if (!good) throw new Error('That is not a Postmortem backup.');
+  const base = fresh(), known = Object.entries(raw!.settings ?? {}).filter(([k, v]) => typeof v === typeof base.settings[k as keyof Settings] && (k !== 'level' || LEVEL.includes(v as string)));
+  return merge({ version: 1, games: raw!.games, drills: raw!.drills ?? [], rating: raw!.rating ?? base.rating, endgames: raw!.endgames ?? {}, settings: { ...base.settings, ...Object.fromEntries(known) } });
+}
+export const restore = (d: Data) => { keep(); update(() => d); };
 export const getData = () => data;
 export const saveStatus = () => status;
 
@@ -136,8 +155,10 @@ if (typeof window !== 'undefined') {
   window.addEventListener('focus', () => { if (loaded && !dirty && status === 'ok') void loadData(); });
   // Closing the window right after a change: keep it in the browser, the next start saves it to the file.
   window.addEventListener('pagehide', () => { if (loaded && dirty && status !== 'browser') try { localStorage.setItem(UNSAVED, JSON.stringify(data)); } catch { /* storage is full */ } });
+  // Phones can end a page in the background without a word, so save as soon as it is out of sight.
+  if (WEB) document.addEventListener('visibilitychange', () => { if (document.hidden && timer) { clearTimeout(timer); void flush(); } });
   // Tells the local server that a window is open.
-  new EventSource('/api/alive');
+  if (!WEB) new EventSource('/api/alive');
 }
 
 // ---------------------------------------------------------------- rating and practice

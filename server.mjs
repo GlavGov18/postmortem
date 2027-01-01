@@ -16,11 +16,9 @@ const dataFile = join(dataDir, 'postmortem.json');
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.wasm': 'application/wasm', '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.png': 'image/png', '.ico': 'image/x-icon' };
 /** Cross-origin isolation keeps other sites out and is what allows the multi-threaded engine. */
 const ISOLATE = { 'Cross-Origin-Opener-Policy': 'same-origin', 'Cross-Origin-Embedder-Policy': 'require-corp', 'Cross-Origin-Resource-Policy': 'same-origin', 'X-Content-Type-Options': 'nosniff' };
-/** The page may only run its own code, and only talk to this server and the two sites games can be fetched from. */
-const PAGE = {
-  ...ISOLATE, 'X-Frame-Options': 'DENY', 'Referrer-Policy': 'no-referrer',
-  'Content-Security-Policy': ["default-src 'none'", "script-src 'self' 'wasm-unsafe-eval'", "worker-src 'self'", "style-src 'self'", "style-src-attr 'unsafe-inline'", "img-src 'self' data:", "font-src 'self'", "connect-src 'self' https://lichess.org https://api.chess.com", "base-uri 'none'", "form-action 'none'", "frame-ancestors 'none'"].join('; '),
-};
+/** The page may only run its own code, and only talk to this server and the two sites games can be fetched from. Shared with the web version. */
+export const POLICY = ["default-src 'none'", "script-src 'self' 'wasm-unsafe-eval'", "worker-src 'self'", "style-src 'self'", "style-src-attr 'unsafe-inline'", "img-src 'self' data:", "font-src 'self'", "connect-src 'self' https://lichess.org https://api.chess.com", "base-uri 'none'", "form-action 'none'"].join('; ');
+const PAGE = { ...ISOLATE, 'X-Frame-Options': 'DENY', 'Referrer-Policy': 'no-referrer', 'Content-Security-Policy': `${POLICY}; frame-ancestors 'none'` };
 const MAX_SAVE = 256 * 1024 * 1024;
 
 /** One open stream per app window, so the server knows when the last one has closed. */

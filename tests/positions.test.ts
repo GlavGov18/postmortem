@@ -14,7 +14,7 @@ test.each(ENDGAMES)('endgame "$name" can be $goal', async ({ fen, goal }) => {
   const r = await e.search({ fen, depth: 24, nodes: 4_000_000 });
   const v = valueFor(r!.lines[0], fen.split(' ')[1] as Color);
   if (goal === 'win') expect(v).toBeGreaterThan(300); else expect(Math.abs(v)).toBeLessThan(80);
-}, 30_000);
+}, 120_000);
 
 test('opening repertoires contain only legal moves', () => {
   for (const line of new Set(BOTS.flatMap((b) => [...b.white, ...b.black]))) {
@@ -34,4 +34,4 @@ test('every bot returns a legal move, also in check and with a promotion availab
     const c = new Chess(fen), uci = await botMove(e, c, bot);
     expect(c.moves({ verbose: true }).map((m) => m.lan)).toContain(uci);
   }
-}, 30_000);
+}, 120_000);

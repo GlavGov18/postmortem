@@ -94,7 +94,7 @@ export function Analyse() {
         <div className="side-head"><h2>Analysis board</h2><p>{opening ? `${opening.eco} ${opening.name}` : 'Move either side and see what the engine thinks'}</p></div>
         <div className="engine">
           <div className="foot-row"><Switch on={on} onChange={setOn}>Engine {on && depth > 0 && <span className="dim">depth {depth}</span>}</Switch>
-            <Choice label="Engine strength" value={kind} onChange={(k) => { if (k === 'fast') closeFull(); setKind(k); }} options={canRunFull ? [['fast', 'Fast'], ['full', 'Full strength']] : [['fast', 'Fast']]} /></div>
+            {canRunFull && <Choice label="Engine strength" value={kind} onChange={(k) => { if (k === 'fast') closeFull(); setKind(k); }} options={[['fast', 'Fast'], ['full', 'Full strength']]} />}</div>
           {over ? <p>Game over: {over.ending}.</p> : on && (
             <ol className="lines">
               {lines.length ? lines.map((l) => <li key={l.rank}><strong className={(l.mate ?? l.cp ?? 0) >= 0 ? 'w' : 'b'}>{formatScore(l)}</strong><LineMoves fen={fen} moves={l.pv} max={9} onShow={(p) => add(...p.upTo)} /></li>) : <li className="dim">{loading ? (kind === 'full' ? 'Loading the full engine…' : 'Thinking…') : ''}</li>}

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
-import { setSettings, useData } from '../lib/store.ts';
+import { WEB } from '../lib/disk.ts';
+import { getData, readBackup, restore, setSettings, useData } from '../lib/store.ts';
 import { Choice, day, Switch } from './parts.tsx';
 import { theme } from './Practice.tsx';
 import { go } from './route.ts';
@@ -36,7 +37,40 @@ export function Progress() {
         <Switch on={settings.sound} onChange={(sound) => setSettings({ sound })}>Move sounds</Switch>
         <div className="field"><span>Review depth</span><Choice label="Review depth" value={settings.level} onChange={(level) => setSettings({ level })} options={[['quick', 'Quick'], ['standard', 'Standard'], ['deep', 'Deep']]} /></div>
       </section>
+      <YourData />
+      <p className="about">Postmortem is free software under the GNU GPL, version 3 or later. <a href={SOURCE} target="_blank" rel="noreferrer">Source code</a> · <a href={WEB ? 'licenses.txt' : `${SOURCE}/blob/main/THIRD_PARTY.md`} target="_blank" rel="noreferrer">Licences</a></p>
     </div>
+  );
+}
+
+const SOURCE = 'https://github.com/GlavGov18/postmortem';
+
+function YourData() {
+  const pick = useRef<HTMLInputElement>(null);
+  const [msg, setMsg] = useState('');
+  const download = () => {
+    const url = URL.createObjectURL(new Blob([JSON.stringify(getData())], { type: 'application/json' }));
+    const a = Object.assign(document.createElement('a'), { href: url, download: `postmortem-backup-${new Date().toLocaleDateString('sv')}.json` });
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 10_000);
+    setMsg('Backup downloaded.');
+  };
+  const load = async (file: File | undefined) => {
+    if (!file) return;
+    try {
+      const d = readBackup(await file.text()), now = getData().games.length, n = (k: number) => `${k} ${k === 1 ? 'game' : 'games'}`;
+      if (now && !window.confirm(`This replaces your ${n(now)} here with the ${n(d.games.length)} in the backup. Continue?`)) return;
+      restore(d);
+      setMsg(`Restored ${n(d.games.length)}.`);
+    } catch (e) { setMsg(e instanceof Error ? e.message : 'Could not read that file.'); }
+  };
+  return (
+    <section className="paper pad settings"><h2>Your data</h2>
+      <p>{WEB ? 'Your games are saved only in this browser, on this device. Clearing your browsing data deletes them, so download a backup now and then.' : 'Your games are saved in the data folder inside the Postmortem folder.'} A backup also moves your games between devices, or between the web version and the downloaded one.</p>
+      <div className="buttons wrap"><button onClick={download}>Download backup</button><button onClick={() => pick.current!.click()}>Restore backup</button></div>
+      <input ref={pick} type="file" accept=".json,application/json" hidden onChange={(e) => { void load(e.target.files?.[0]); e.target.value = ''; }} />
+      {msg && <p className="tipline" role="status">{msg}</p>}
+    </section>
   );
 }
 

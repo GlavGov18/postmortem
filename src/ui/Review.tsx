@@ -202,7 +202,7 @@ function Dissection({ game, review, start, onDeeper }: { game: GameRecord; revie
         </div>
         {strip(bottom)}
       </section>
-      <section className="paper side">
+      <section className="paper side walk">
         <div className="tabs" role="tablist"><button role="tab" aria-selected={tab === 'report'} onClick={() => setTab('report')}>Report</button><button role="tab" aria-selected={tab === 'moves'} onClick={() => { setTab('moves'); if (ply < 0) pick(0); }}>Move by move</button></div>
         {tab === 'report' ? <Report game={game} review={review} onPick={pick} /> : (
           <>

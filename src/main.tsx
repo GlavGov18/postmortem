@@ -4,6 +4,7 @@ import '@fontsource-variable/archivo/wdth.css';
 import '@lichess-org/chessground/assets/chessground.base.css';
 import '@lichess-org/chessground/assets/chessground.cburnett.css';
 import './ui/style.css';
+import { WEB } from './lib/disk.ts';
 import { loadData, useData, useSaveStatus } from './lib/store.ts';
 import { Analyse } from './ui/Analyse.tsx';
 import { Play } from './ui/Play.tsx';
@@ -24,7 +25,7 @@ function App() {
       <nav>
         <span className="brand">Postmortem</span>
         {TABS.map(([id, label]) => <a key={id} href={`#/${id}`} aria-current={view === id || (!view && id === 'play') ? 'page' : undefined}>{label}{id === 'practice' && due > 0 && <em>{due}</em>}</a>)}
-        {status === 'error' && <p className="save-error" role="alert">Not saving. Start Postmortem again and this will fix itself.</p>}
+        {status === 'error' && <p className="save-error" role="alert">{WEB ? 'This browser is not saving your games. Download a backup under Progress before you close the page.' : 'Not saving. Start Postmortem again and this will fix itself.'}</p>}
       </nav>
       <main>
         {view === 'review' ? (a ? <ReviewGame key={a} id={a} at={b} /> : <ReviewList />)

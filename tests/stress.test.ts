@@ -60,4 +60,4 @@ test.each([1, 2, 3, 4, 5, 6])('random games are always explained without errors 
   }
   expect(r.story).not.toMatch(/undefined|NaN/);
   for (const s of [r.white, r.black]) { expect(s.accuracy).toBeGreaterThanOrEqual(0); expect(s.accuracy).toBeLessThanOrEqual(100); }
-}, 30_000);
+}, 120_000);

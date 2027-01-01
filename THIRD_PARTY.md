@@ -13,4 +13,4 @@ Postmortem itself is licensed under the GNU General Public License, version 3 or
 
 The formulas that turn evaluations into winning chances and accuracy follow the ones [Lichess publishes](https://lichess.org/page/accuracy).
 
-Everything except the opening names is installed by npm and is not copied into this repository. Postmortem is not connected to Chess.com, Lichess or the Stockfish project.
+Everything except the opening names is installed by npm and is not copied into this repository. The web version contains these works, and its `licenses.txt` has their full licence texts and links to their source code. Postmortem is not connected to Chess.com, Lichess or the Stockfish project.

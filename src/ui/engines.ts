@@ -2,7 +2,7 @@
 import { Engine, EnginePool, type Transport } from '../lib/engine.ts';
 
 function worker(file: string): Transport {
-  const w = new Worker(`/engine/${file}`);
+  const w = new Worker(`${import.meta.env.BASE_URL}engine/${file}`);
   return {
     send: (c) => w.postMessage(c),
     listen: (cb) => w.addEventListener('message', (e) => { if (typeof e.data === 'string') for (const l of e.data.split('\n')) cb(l); }),

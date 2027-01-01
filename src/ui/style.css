@@ -30,7 +30,7 @@ nav a { display: flex; justify-content: space-between; align-items: center; min-
 nav a:hover { color: var(--on-table); } nav a[aria-current] { background: var(--paper); color: var(--ink); }
 nav em { font-style: normal; font-size: 13px; font-weight: 700; padding: 1px 8px; border-radius: 99px; background: var(--table-3); color: var(--on-table); }
 .save-error { margin-top: auto; font-size: 14px; color: #ffb7a8; }
-main { overflow: auto; } main:only-child { grid-column: 1 / -1; grid-row: 1 / -1; }
+main { overflow: auto; position: relative; } main:only-child { grid-column: 1 / -1; grid-row: 1 / -1; }
 .page { max-width: 1180px; margin: 0 auto; padding: clamp(20px, 3.500vw, 44px) clamp(16px, 3vw, 40px) 60px; }
 .page > header { margin-bottom: 26px; } .page > header p, .on-table { color: var(--on-table-dim); margin-top: 8px; max-width: 62ch; } h2.on-table { color: var(--on-table); margin-top: 40px; }
 .split { display: flex; justify-content: space-between; align-items: end; gap: 20px; flex-wrap: wrap; }
@@ -138,5 +138,19 @@ table { width: 100%; border-collapse: collapse; } th, td { padding: 5px 0; borde
   .table { height: auto; grid-template-columns: minmax(0, 1fr); padding: 10px; gap: 10px; } .board-side { width: 100%; max-width: 620px; margin: 0 auto; justify-content: start; } .side { height: auto; min-height: 480px; overflow: visible; } .sheet-moves { max-height: 300px; } .dissect { overflow: visible; }
   .setup-grid, .add-grid { grid-template-columns: minmax(0, 1fr); } .start { position: static; order: -1; } .paper .game-row > button:first-child { grid-template-columns: 44px minmax(0, 1fr) 76px; } .game-row .num:nth-child(n+4) { display: none; }
 }
-@media (max-width: 560px) { .brand { display: none; } nav a { padding: 0 10px; font-size: 16px; } h1 { font-size: 32px; } .page { padding-inline: 16px; } }
+@media (max-width: 560px) {
+  .brand { display: none; } nav { padding: 6px; gap: 0; } nav a { position: relative; flex: 1 1 auto; justify-content: center; padding: 0 4px; font-size: 15px; } h1 { font-size: 32px; } .page { padding-inline: 16px; }
+  nav:has(.save-error) { flex-wrap: wrap; } .save-error { flex: 1 0 100%; margin: 4px 8px; }
+  nav em { position: absolute; top: -1px; right: -1px; padding: 0 5px; font-size: 11px; line-height: 16px; }
+  .side { min-height: 0; } .sheet-moves { max-height: 176px; }
+}
+/* On a phone held upright the board stays in view while you read, and the buttons to step through a game stay within reach. */
+@media (max-width: 560px) and (min-height: 600px) {
+  main:has(.board-side) { scroll-padding: calc(100vw + 76px) 0 64px; }
+  .board-side { position: sticky; top: 0; z-index: 3; margin: -10px -10px 0; padding: 8px 10px; width: auto; background: var(--table); }
+  .walk .side-foot { display: contents; } .walk .side-foot .buttons { padding: 10px 12px; border-top: 1px solid var(--rule); }
+  .walk .foot-row { order: 1; position: sticky; bottom: 0; z-index: 2; flex-wrap: nowrap; padding: 8px 12px; background: var(--paper); border-top: 1px solid var(--rule); border-radius: 0 0 8px 8px; }
+}
+/* plain text on the table */
+.about { margin: 24px 0 8px; color: #a9bfbd; font-size: 15px; } .about a { color: inherit; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
