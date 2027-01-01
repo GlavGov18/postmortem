@@ -2,6 +2,14 @@
 
 A chess trainer that runs on your own computer. Play bots, then see what every move of yours and your opponent's did, and practise the positions you got wrong.
 
+> **This project is fully vibecoded.** Claude wrote all of the code, the tests and this page from plain-language requests. [More about that](#fully-vibecoded).
+
+![Reviewing a game: the move 6...Nf6 is marked as a mistake, with an explanation of the problem and what was better](docs/review.png)
+
+| The coach stops you before a mistake costs you the game | Opponents from 300 to 3200 |
+| --- | --- |
+| ![The coach explains that taking the pawn on e5 loses a knight](docs/coach.png) | ![The list of opponents with their ratings](docs/opponents.png) |
+
 ## Start
 
 You need [Node.js](https://nodejs.org) 22.18 or newer (built and tested with 24).
@@ -52,6 +60,12 @@ npm run build    # the launcher uses the built version
 ```
 
 `src/lib` has the chess logic and no interface, `src/ui` the screens, `server.mjs` the local server. After changing how bots choose moves, run `node scripts/calibrate.ts 200 9 --write` (200 seconds, 9 engines at once) and then `node scripts/accuracy.ts 240 9 --write`.
+
+## Fully vibecoded
+
+Nobody typed this code by hand. It was made in [Claude Code](https://claude.com/claude-code) by describing what the app should do, and Claude (Opus 5.6) wrote the app, the tests and this README. The chess engine, the board and the other libraries are the work of the people listed in `THIRD_PARTY.md`.
+
+It was tested: there are automated tests, the bots' ratings were measured in more than a thousand games, and the local server was checked for security problems. Claude did those checks too, so they are not an independent review. If you find something wrong, please open an issue.
 
 ## Licence
 
