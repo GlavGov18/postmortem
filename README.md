@@ -1,6 +1,6 @@
 # Postmortem
 
-A chess trainer that runs on your own computer. Play bots, then see what every move of yours and your opponent's did, and practise the positions you got wrong.
+A free chess trainer without an account or a paywall. Play bots, then see what every move of yours and your opponent's did, and practise the positions you got wrong.
 
 > **This project is fully vibecoded.** Claude wrote all of the code, the tests and this page from plain-language requests. [More about that](#fully-vibecoded).
 
@@ -12,7 +12,13 @@ A chess trainer that runs on your own computer. Play bots, then see what every m
 
 ## Start
 
-You need [Node.js](https://nodejs.org) 22.18 or newer (built and tested with 24).
+**[Open Postmortem in your browser](https://glavgov18.github.io/postmortem/)**. Nothing to install, on a computer or a phone.
+
+Your games are saved in that browser only. Clearing its data deletes them, so use *Download backup* under *Progress* now and then. The same file moves your games to another device, or into the downloaded version.
+
+### Or run it on your own computer
+
+The downloaded version also works offline, keeps your games in a normal file, and has the strongest engine on the analysis board. You need [Node.js](https://nodejs.org) 22.18 or newer (built and tested with 24).
 
 **Windows:** download this repository and double-click `Postmortem.cmd`. The first start installs and builds the app, which needs internet and takes about a minute. The app stops by itself about a minute after you close its last window.
 
@@ -36,7 +42,7 @@ After downloading a newer version, run `npm ci --ignore-scripts` and `npm run bu
 - **Analyse**: move pieces freely with the engine running.
 - **Progress**: your rating, accuracy, and what costs you the most.
 
-Your games are in `data/postmortem.json`, with one backup per day next to it. Copy the `data` folder to move them to another computer.
+The downloaded version keeps your games in `data/postmortem.json`, with one backup per day next to it.
 
 ## How strong are the bots really
 
@@ -44,9 +50,10 @@ Ratings come from games the bots played against Stockfish's own rated levels (`s
 
 ## Privacy and security
 
-- There is no account, no tracking and no online service behind it. The app works offline.
+- There is no account and no tracking, and your games are never uploaded. All thinking happens on your device.
+- The web version is a set of plain files on GitHub Pages. Like any web host, GitHub can see that your device opened the page.
 - The only outside connections are to Chess.com or Lichess, when you ask for your games there. Only the username you type is sent.
-- The app runs a small web server that other devices cannot reach: it listens on `127.0.0.1` only. It refuses requests from other websites, and it only serves the app itself and your saved games.
+- The downloaded version runs a small web server that other devices cannot reach: it listens on `127.0.0.1` only. It refuses requests from other websites, and it only serves the app itself and your saved games.
 - There is no password, so other programs or people using the same computer while it runs could read your saved chess games.
 
 Found a security problem? Please report it privately to the maintainer before opening a public issue.
@@ -57,9 +64,12 @@ Found a security problem? Please report it privately to the maintainer before op
 npm run dev      # http://localhost:4818, reloads as you edit
 npm test
 npm run build    # the launcher uses the built version
+npm run build:web    # the web version, as plain files in dist-web
 ```
 
-`src/lib` has the chess logic and no interface, `src/ui` the screens, `server.mjs` the local server. After changing how bots choose moves, run `node scripts/calibrate.ts 200 9 --write` (200 seconds, 9 engines at once) and then `node scripts/accuracy.ts 240 9 --write`.
+Every change on `main` is tested and then published as the web version by `.github/workflows/web.yml`. To publish your own copy, choose *GitHub Actions* under *Settings > Pages* in your repository.
+
+`src/lib` has the chess logic and no interface, `src/ui` the screens, `src/lib/disk.ts` decides where games are saved, `server.mjs` is the local server. After changing how bots choose moves, run `node scripts/calibrate.ts 200 9 --write` (200 seconds, 9 engines at once) and then `node scripts/accuracy.ts 240 9 --write`.
 
 ## Fully vibecoded
 
